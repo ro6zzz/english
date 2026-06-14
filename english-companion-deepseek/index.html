@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="口语练习">
+<meta id="meta-theme-color" name="theme-color" content="#FF6B35">
+<meta name="description" content="通过日常场景反复练习，实现不翻译就能说英语">
+<title>口语练习</title>
+<link rel="manifest" href="manifest.json">
+<style>
+/* ===== CSS Custom Properties ===== */
+:root {
+  --orange-primary: #FF6B35;
+  --orange-deep: #E85D28;
+  --orange-light: #FF8C52;
+  --orange-border: #FFE0CC;
+  --orange-bg: #FFF3EB;
+
+  --bg: #FFF8F2;
+  --bg-card: #FFFFFF;
+  --text: #2D2D2D;
+  --text-secondary: #777777;
+  --text-muted: #AAAAAA;
+  --border: #FFE0CC;
+  --shadow: 0 2px 12px rgba(255, 107, 53, 0.08);
+  --shadow-lg: 0 4px 24px rgba(255, 107, 53, 0.12);
+  --input-bg: #FFFFFF;
+  --tag-bg: #FFF3EB;
+  --tag-active-bg: #FF6B35;
+  --tag-active-text: #FFFFFF;
+  --tab-bg: #FFF3EB;
+  --divider: #FFE8D6;
+  --star-color: #FFB800;
+  --danger: #E05555;
+  --success: #4CAF50;
+}
+
+[data-theme="dark"] {
+  --bg: #1A1A2E;
+  --bg-card: #252540;
+  --text: #E8E8E8;
+  --text-secondary: #A0A0B0;
+  --text-muted: #6A6A7A;
+  --border: #3A3A55;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.3);
+  --input-bg: #2A2A45;
+  --tag-bg: #2A2A45;
+  --tag-active-bg: #FF8C52;
+  --tag-active-text: #1A1A2E;
+  --tab-bg: #252540;
+  --divider: #3A3A55;
+  --star-color: #FFB800;
+  --danger: #E05555;
+  --success: #4CAF50;
+  --orange-border: #3A3A55;
+  --orange-bg: #2A2A45;
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ===== App Shell ===== */
+#app {
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ===== Screens ===== */
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: none;
+  flex-direction: column;
+  padding-bottom: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.screen.active { display: flex; }
+
+/* ===== Bottom Tab Bar ===== */
+#tab-bar {
+  display: flex;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+  padding: 6px 0;
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+  flex-shrink: 0;
+  transition: background 0.3s ease;
+}
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 0;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-btn.active { color: var(--orange-primary); }
+.tab-icon { font-size: 22px; line-height: 1; }
+
+/* ===== Scene Filter Tags ===== */
+#tag-bar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  flex-shrink: 0;
+}
+#tag-bar::-webkit-scrollbar { display: none; }
+.tag {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  background: var(--tag-bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tag.active {
+  background: var(--tag-active-bg);
+  color: var(--tag-active-text);
+  border-color: var(--tag-active-bg);
+}
+
+/* ===== Input Area ===== */
+#input-area {
+  padding: 0 16px;
+  flex-shrink: 0;
+}
+.mode-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 10px;
+}
+.mode-tab {
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  font-size: 13px;
+  background: var(--tab-bg);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.mode-tab:first-child { border-radius: 8px 0 0 8px; }
+.mode-tab:last-child { border-radius: 0 8px 8px 0; }
+.mode-tab.active {
+  background: var(--orange-primary);
+  color: white;
+  border-color: var(--orange-primary);
+}
+
+#input-wrapper {
+  position: relative;
+  margin-bottom: 8px;
+}
+#user-input {
+  width: 100%;
+  min-height: 80px;
+  padding: 14px;
+  padding-right: 56px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 15px;
+  font-family: inherit;
+  line-height: 1.6;
+  resize: none;
+  background: var(--input-bg);
+  color: var(--text);
+  transition: all 0.2s;
+  outline: none;
+}
+#user-input:focus {
+  border-color: var(--orange-primary);
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.12);
+}
+#user-input::placeholder { color: var(--text-muted); }
+
+#submit-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: var(--orange-primary);
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+#submit-btn:active { transform: scale(0.95); }
+#submit-btn:disabled { opacity: 0.5; pointer-events: none; }
+#submit-btn.loading { background: var(--text-muted); }
+
+/* ===== AI Result Card ===== */
+#result-area {
+  padding: 0 16px;
+  flex-shrink: 0;
+  display: none;
+}
+#result-area.visible { display: block; }
+
+.result-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.result-expression {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--orange-primary);
+  margin-bottom: 8px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.result-meta span {
+  background: var(--orange-bg);
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.result-attempt {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  background: var(--tab-bg);
+  border-radius: 8px;
+  text-decoration: line-through;
+  text-decoration-color: var(--text-muted);
+}
+
+.result-tip {
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--orange-bg);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.result-score {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.star { color: var(--star-color); font-size: 18px; }
+.star.empty { color: var(--border); }
+
+.result-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--orange-primary);
+  color: white;
+  flex: 1;
+}
+.btn-secondary {
+  background: var(--tab-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* ===== History ===== */
+#history-area {
+  flex: 1;
+  padding: 0 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.date-group {
+  margin-bottom: 16px;
+}
+.date-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 8px 0;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 1;
+  transition: background 0.3s ease;
+}
+[data-theme="dark"] .date-label { background: #1A1A2E; }
+
+.history-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.history-card:active { transform: scale(0.98); }
+
+.history-card .hc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.history-card .hc-expression {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+  flex: 1;
+}
+.history-card .hc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.history-card .hc-scene {
+  font-size: 11px;
+  background: var(--orange-bg);
+  color: var(--orange-primary);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.history-card .hc-score {
+  font-size: 11px;
+  color: var(--star-color);
+  white-space: nowrap;
+}
+.history-card .hc-time {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.history-card.expanded .hc-detail {
+  display: block;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+}
+.hc-detail { display: none; }
+.hc-detail .hc-original {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.hc-detail .hc-tip {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--orange-bg);
+  padding: 6px 10px;
+  border-radius: 6px;
+  line-height: 1.5;
+}
+.hc-detail .hc-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--tab-bg);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-sm.danger { color: var(--danger); border-color: var(--danger); }
+
+/* ===== Empty State ===== */
+#empty-state {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 30px;
+  text-align: center;
+  color: var(--text-muted);
+}
+#empty-state.visible { display: flex; }
+#empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; }
+#empty-state .empty-title { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+#empty-state .empty-desc { font-size: 14px; line-height: 1.6; }
+
+/* ===== Settings ===== */
+.settings-section {
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--divider);
+}
+.settings-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.setting-label {
+  font-size: 15px;
+  color: var(--text);
+}
+
+/* Theme toggle */
+.theme-options {
+  display: flex;
+  gap: 6px;
+}
+.theme-opt {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  background: var(--tab-bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.theme-opt.active {
+  background: var(--orange-primary);
+  color: white;
+  border-color: var(--orange-primary);
+}
+
+/* API Key */
+#api-key-input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: monospace;
+  background: var(--input-bg);
+  color: var(--text);
+  margin-bottom: 8px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+#api-key-input:focus { border-color: var(--orange-primary); }
+#api-key-status { font-size: 12px; margin-bottom: 8px; }
+#api-key-status.saved { color: var(--success); }
+#api-key-status.unsaved { color: var(--text-muted); }
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+.stat-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 10px;
+  text-align: center;
+}
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--orange-primary);
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Data buttons */
+.data-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Speech rate */
+.rate-options {
+  display: flex;
+  gap: 6px;
+}
+.rate-opt {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  background: var(--tab-bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.rate-opt.active {
+  background: var(--orange-primary);
+  color: white;
+  border-color: var(--orange-primary);
+}
+
+/* ===== Loading & Toast ===== */
+#loading-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+}
+#loading-overlay.visible { display: flex; }
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--orange-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+#toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2D2D2D;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  white-space: nowrap;
+}
+#toast.visible { opacity: 1; }
+[data-theme="dark"] #toast { background: #444; }
+
+#hidden-file-input { display: none; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ===== Practice Screen ===== -->
+  <div id="screen-practice" class="screen active">
+    <!-- Scene filter tags -->
+    <div id="tag-bar"></div>
+
+    <!-- Input area -->
+    <div id="input-area">
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="scene">📋 描述场景</button>
+        <button class="mode-tab" data-mode="attempt">✏️ 我的英语尝试</button>
+      </div>
+      <div id="input-wrapper">
+        <textarea id="user-input" rows="2" placeholder="用中文描述一个场景，我会给你最地道的英语表达…"></textarea>
+        <button id="submit-btn" title="提交">➤</button>
+      </div>
+    </div>
+
+    <!-- AI result card -->
+    <div id="result-area"><div id="result-card-container"></div></div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="visible">
+      <div class="empty-icon">🗣️</div>
+      <div class="empty-title">今天想说什么？</div>
+      <div class="empty-desc">描述一个场景，或直接试试用英语表达<br>我来帮你找到最地道的说法</div>
+    </div>
+
+    <!-- History list -->
+    <div id="history-area"></div>
+  </div>
+
+  <!-- ===== Settings Screen ===== -->
+  <div id="screen-settings" class="screen">
+    <div class="settings-section">
+      <h3>🌓 外观</h3>
+      <div class="theme-options">
+        <button class="theme-opt active" data-theme="light">☀️ 浅色</button>
+        <button class="theme-opt" data-theme="dark">🌙 深色</button>
+        <button class="theme-opt" data-theme="system">📱 跟随系统</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>🔑 AI 服务</h3>
+      <input type="password" id="api-key-input" placeholder="输入你的 DeepSeek API Key（sk-...）">
+      <div id="api-key-status" class="unsaved">未保存</div>
+      <button class="btn btn-primary" id="save-api-key-btn" style="width:100%">保存 API Key</button>
+    </div>
+
+    <div class="settings-section">
+      <h3>📊 统计</h3>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">总练习</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="stat-week">0</div>
+          <div class="stat-label">本周</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="stat-avg">--</div>
+          <div class="stat-label">平均地道度</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>📦 数据管理</h3>
+      <div class="data-actions">
+        <button class="btn btn-secondary" id="export-btn" style="flex:1">📤 导出数据</button>
+        <button class="btn btn-secondary" id="import-btn" style="flex:1">📥 导入数据</button>
+      </div>
+      <input type="file" id="hidden-file-input" accept=".json">
+    </div>
+
+    <div class="settings-section">
+      <h3>🔊 语音设置</h3>
+      <div class="rate-options">
+        <button class="rate-opt" data-rate="0.7">🐢 慢</button>
+        <button class="rate-opt active" data-rate="1.0">🚶 正常</button>
+        <button class="rate-opt" data-rate="1.3">🐇 快</button>
+      </div>
+    </div>
+
+    <div style="padding: 30px 16px; text-align: center; font-size: 12px; color: var(--text-muted);">
+      英语口语练习 v1.0 · DeepSeek<br>
+      你的数据只存在这个浏览器里
+    </div>
+  </div>
+
+  <!-- ===== Tab Bar ===== -->
+  <div id="tab-bar">
+    <button class="tab-btn active" data-screen="practice">
+      <span class="tab-icon">🏠</span>
+      <span>练习</span>
+    </button>
+    <button class="tab-btn" data-screen="settings">
+      <span class="tab-icon">⚙️</span>
+      <span>设置</span>
+    </button>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div id="loading-overlay"><div class="spinner"></div></div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ============================================================
+//  ENGLISH SPEAKING COMPANION — Complete Application
+// ============================================================
+
+// ==================== UTILITIES ====================
+
+function $(sel) { return document.querySelector(sel); }
+function $$(sel) { return document.querySelectorAll(sel); }
+function uuid() { return crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2); }
+
+function formatDate(date) {
+  const d = new Date(date);
+  const now = new Date();
+  const diff = now - d;
+  if (diff < 86400000 && d.getDate() === now.getDate()) return '今天';
+  if (diff < 172800000 && d.getDate() === now.getDate() - 1) return '昨天';
+  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${weekdays[d.getDay()]}`;
+}
+
+function formatTime(date) {
+  const d = new Date(date);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function showToast(msg, duration = 2000) {
+  const toast = $('#toast');
+  toast.textContent = msg;
+  toast.classList.add('visible');
+  clearTimeout(toast._timeout);
+  toast._timeout = setTimeout(() => toast.classList.remove('visible'), duration);
+}
+
+function showLoading() { $('#loading-overlay').classList.add('visible'); }
+function hideLoading() { $('#loading-overlay').classList.remove('visible'); }
+
+// ==================== INDEXEDDB ====================
+
+const DB_NAME = 'english-companion-db';
+const DB_VERSION = 1;
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('entries')) {
+        const store = db.createObjectStore('entries', { keyPath: 'id' });
+        store.createIndex('createdAt', 'createdAt', { unique: false });
+        store.createIndex('sceneTag', 'sceneTag', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('settings')) {
+        db.createObjectStore('settings', { keyPath: 'key' });
+      }
+    };
+    req.onsuccess = (e) => {
+      db = e.target.result;
+      resolve(db);
+    };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+// ---- Entries ----
+
+function saveEntry(entry) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('entries', 'readwrite');
+    const store = tx.objectStore('entries');
+    store.put(entry);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function getEntries({ sceneTag, limit, offset } = {}) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('entries', 'readonly');
+    const store = tx.objectStore('entries');
+    const index = store.index('createdAt');
+    const entries = [];
+    const req = index.openCursor(null, 'prev'); // newest first
+    req.onsuccess = (e) => {
+      const cursor = e.target.result;
+      if (!cursor) { resolve(entries); return; }
+      const entry = cursor.value;
+      if (!sceneTag || sceneTag === '全部' || entry.sceneTag === sceneTag) {
+        entries.push(entry);
+      }
+      cursor.continue();
+    };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function getAllSceneTags() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('entries', 'readonly');
+    const store = tx.objectStore('entries');
+    const tags = new Set();
+    const req = store.openCursor();
+    req.onsuccess = (e) => {
+      const cursor = e.target.result;
+      if (!cursor) { resolve(Array.from(tags)); return; }
+      if (cursor.value.sceneTag) tags.add(cursor.value.sceneTag);
+      cursor.continue();
+    };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function deleteEntry(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('entries', 'readwrite');
+    const store = tx.objectStore('entries');
+    store.delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function exportAllData() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(['entries', 'settings'], 'readonly');
+    const entriesStore = tx.objectStore('entries');
+    const settingsStore = tx.objectStore('settings');
+    const data = { entries: [], settings: {} };
+    const entriesReq = entriesStore.openCursor();
+    entriesReq.onsuccess = (e) => {
+      const cursor = e.target.result;
+      if (cursor) { data.entries.push(cursor.value); cursor.continue(); }
+    };
+    const settingsReq = settingsStore.openCursor();
+    settingsReq.onsuccess = (e) => {
+      const cursor = e.target.result;
+      if (cursor) {
+        // Don't export API key
+        if (cursor.value.key !== 'apiKey') {
+          data.settings[cursor.value.key] = cursor.value.value;
+        }
+        cursor.continue();
+      }
+    };
+    tx.oncomplete = () => resolve(data);
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function importAllData(data) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(['entries', 'settings'], 'readwrite');
+    const entriesStore = tx.objectStore('entries');
+    const settingsStore = tx.objectStore('settings');
+    if (data.entries) {
+      data.entries.forEach(e => entriesStore.put(e));
+    }
+    if (data.settings) {
+      Object.entries(data.settings).forEach(([key, value]) => {
+        // Don't overwrite API key on import
+        if (key !== 'apiKey') {
+          settingsStore.put({ key, value });
+        }
+      });
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+// ---- Settings ----
+
+function getSetting(key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('settings', 'readonly');
+    const store = tx.objectStore('settings');
+    const req = store.get(key);
+    req.onsuccess = () => resolve(req.result ? req.result.value : null);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function setSetting(key, value) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('settings', 'readwrite');
+    const store = tx.objectStore('settings');
+    store.put({ key, value });
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+// ==================== DEEPSEEK API ====================
+
+const API_URL = 'https://api.deepseek.com/v1/chat/completions';
+
+async function callAI(mode, userInput) {
+  const apiKey = await getSetting('apiKey');
+  if (!apiKey) throw new Error('no_key');
+
+  let systemPrompt, userMessage;
+
+  if (mode === 'scene') {
+    systemPrompt = `You are a native English speaking coach helping a Chinese speaker. The user will describe a daily life scenario in Chinese.
+
+Return ONLY a valid JSON object (no other text, no markdown backticks) with these fields:
+- "expression": the most natural, native-level English expression for this exact situation. Use contractions (gonna, wanna, lemme, I'll, etc.) where native speakers would.
+- "tone": a Chinese tone label like 日常/礼貌/正式/随意/热情
+- "sceneTag": a short Chinese scene category like 餐厅/学习/购物/问候/出行/工作/运动/娱乐/家庭/其他
+
+The expression should sound like something a real person would say, not a textbook. Focus on spoken, conversational English.
+
+Example: if the user says "服务员问我要什么，我说我要一碗牛肉面", expression: "I'll have the beef noodle soup, please." tone: "礼貌" sceneTag: "餐厅"`;
+
+    userMessage = `请帮我用最地道的英语表达这个场景：${userInput}`;
+
+  } else {
+    systemPrompt = `You are a native English speaking coach helping a Chinese speaker improve their English. The user will write an English sentence they attempted.
+
+Return ONLY a valid JSON object (no other text, no markdown backticks) with these fields:
+- "corrected": the corrected and more natural version of the sentence. Make it sound like a native speaker would say it.
+- "score": a number from 1 to 5 indicating how natural the original was (1=very unnatural, 5=nearly native)
+- "tip": one brief tip in Chinese explaining the improvement (be encouraging, focus on the biggest issue only)
+
+If the user's sentence is already quite natural, still suggest small improvements to make it more colloquial. Be encouraging — the tip should motivate, not criticize.`;
+
+    userMessage = `Here's my English sentence: "${userInput}"`;
+  }
+
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      max_tokens: 500,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userMessage },
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    if (response.status === 401) throw new Error('invalid_key');
+    if (response.status === 429) throw new Error('rate_limit');
+    const errData = await response.json().catch(() => ({}));
+    throw new Error(errData.error?.message || `API 错误 (${response.status})`);
+  }
+
+  const data = await response.json();
+  const text = data.choices[0].message.content.trim();
+
+  // Try to parse JSON from the response
+  // Handle possible markdown code block wrapping
+  let jsonStr = text;
+  const match = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (match) jsonStr = match[1].trim();
+
+  try {
+    return JSON.parse(jsonStr);
+  } catch (e) {
+    // If JSON parsing fails, try to extract from raw text
+    console.error('Failed to parse AI response:', text);
+    throw new Error('parse_error');
+  }
+}
+
+// ==================== TEXT-TO-SPEECH ====================
+
+function speak(text, rate) {
+  return new Promise((resolve, reject) => {
+    if (!('speechSynthesis' in window)) {
+      showToast('你的浏览器不支持语音朗读');
+      return reject(new Error('not supported'));
+    }
+
+    // Cancel any ongoing speech
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = rate || 1.0;
+    utterance.pitch = 1.0;
+
+    // Try to find a good English voice
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang.startsWith('en-US') && v.name.includes('Samantha'))
+      || voices.find(v => v.lang.startsWith('en-US'))
+      || voices.find(v => v.lang.startsWith('en-GB'));
+    if (enVoice) utterance.voice = enVoice;
+
+    utterance.onend = () => resolve();
+    utterance.onerror = (e) => reject(e);
+
+    window.speechSynthesis.speak(utterance);
+  });
+}
+
+// Preload voices
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+}
+
+// ==================== THEME ====================
+
+function applyTheme(theme) {
+  if (theme === 'system') {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+  } else {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+
+  // Update meta theme-color
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  $('#meta-theme-color')?.setAttribute('content', bg);
+}
+
+async function initTheme() {
+  const saved = await getSetting('theme');
+  const theme = saved || 'light';
+  applyTheme(theme);
+
+  // Update settings UI
+  $$('.theme-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.theme === theme);
+  });
+}
+
+// Listen for system theme changes
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', async () => {
+  const theme = await getSetting('theme');
+  if (theme === 'system') applyTheme('system');
+});
+
+// ==================== UI RENDERING ====================
+
+// ---- Scene Tags ----
+async function renderSceneTags(activeTag) {
+  const tags = await getAllSceneTags();
+  const tagBar = $('#tag-bar');
+  const allTags = ['全部', ...tags];
+
+  tagBar.innerHTML = allTags.map(tag => {
+    const isActive = tag === (activeTag || '全部');
+    return `<button class="tag${isActive ? ' active' : ''}" data-tag="${tag}">${tag}</button>`;
+  }).join('');
+
+  // Click handlers
+  tagBar.querySelectorAll('.tag').forEach(btn => {
+    btn.addEventListener('click', () => {
+      tagBar.querySelectorAll('.tag').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderHistory(btn.dataset.tag);
+    });
+  });
+}
+
+// ---- History ----
+let historyFilter = '全部';
+let expandedCardId = null;
+
+async function renderHistory(sceneTag) {
+  if (sceneTag !== undefined) historyFilter = sceneTag;
+  const entries = await getEntries({ sceneTag: historyFilter });
+  const historyArea = $('#history-area');
+  const emptyState = $('#empty-state');
+
+  if (entries.length === 0) {
+    historyArea.innerHTML = '';
+    emptyState.classList.add('visible');
+    return;
+  }
+
+  emptyState.classList.remove('visible');
+
+  // Group by date
+  const groups = new Map();
+  entries.forEach(entry => {
+    const key = formatDate(entry.createdAt);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(entry);
+  });
+
+  let html = '';
+  groups.forEach((groupEntries, dateLabel) => {
+    html += `<div class="date-group">`;
+    html += `<div class="date-label">📅 ${dateLabel}</div>`;
+    groupEntries.forEach(entry => {
+      const isExpanded = entry.id === expandedCardId;
+      const stars = entry.score ? ('⭐'.repeat(entry.score) + '<span class="star empty">⭐</span>'.repeat(5 - entry.score)) : '';
+      html += `
+        <div class="history-card${isExpanded ? ' expanded' : ''}" data-id="${entry.id}">
+          <div class="hc-top">
+            <div class="hc-expression">${escapeHtml(entry.result || entry.expression || '')}</div>
+            <div class="hc-meta">
+              ${entry.sceneTag ? `<span class="hc-scene">${escapeHtml(entry.sceneTag)}</span>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+            <span class="hc-time">${formatTime(entry.createdAt)}</span>
+            ${stars ? `<span class="hc-score">${stars}</span>` : ''}
+          </div>
+          <div class="hc-detail">
+            ${entry.originalAttempt ? `<div class="hc-original">📝 你的原文：${escapeHtml(entry.originalAttempt)}</div>` : ''}
+            ${entry.tip ? `<div class="hc-tip">📌 ${escapeHtml(entry.tip)}</div>` : ''}
+            ${entry.tone ? `<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">语气：${escapeHtml(entry.tone)}</div>` : ''}
+            <div class="hc-actions">
+              <button class="btn-sm btn-speak" data-text="${escapeAttr(entry.result || entry.expression || '')}">🔊 朗读</button>
+              <button class="btn-sm danger btn-delete" data-id="${entry.id}">删除</button>
+            </div>
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+
+  historyArea.innerHTML = html;
+
+  // Card click → expand/collapse
+  historyArea.querySelectorAll('.history-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      // Don't toggle if clicking a button inside
+      if (e.target.closest('button')) return;
+      const id = card.dataset.id;
+      expandedCardId = (expandedCardId === id) ? null : id;
+      renderHistory();
+    });
+  });
+
+  // Speak buttons
+  historyArea.querySelectorAll('.btn-speak').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const text = btn.dataset.text;
+      const rate = parseFloat((await getSetting('speechRate')) || '1.0');
+      try {
+        await speak(text, rate);
+      } catch (err) {
+        // Error already handled in speak()
+      }
+    });
+  });
+
+  // Delete buttons
+  historyArea.querySelectorAll('.btn-delete').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (confirm('确定要删除这条记录吗？')) {
+        await deleteEntry(btn.dataset.id);
+        showToast('已删除');
+        expandedCardId = null;
+        await refreshAll();
+      }
+    });
+  });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function escapeAttr(str) {
+  return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/&/g, '&amp;');
+}
+
+// ---- AI Result Card ----
+function renderResultCard(data, mode) {
+  const container = $('#result-card-container');
+  const area = $('#result-area');
+
+  let html = '<div class="result-card">';
+
+  if (mode === 'scene') {
+    html += `<div class="result-expression">🇺🇸 ${escapeHtml(data.expression)}</div>`;
+    html += '<div class="result-meta">';
+    if (data.tone) html += `<span>语气：${escapeHtml(data.tone)}</span>`;
+    if (data.sceneTag) html += `<span>场景：${escapeHtml(data.sceneTag)}</span>`;
+    html += '</div>';
+  } else {
+    html += `<div class="result-attempt">📝 你的原文：${escapeHtml(data.corrected ? '' : '')}</div>`;
+    if (data.corrected) {
+      html += `<div class="result-expression">✅ ${escapeHtml(data.corrected)}</div>`;
+    }
+    if (data.tip) {
+      html += `<div class="result-tip">📌 ${escapeHtml(data.tip)}</div>`;
+    }
+    if (data.score !== undefined) {
+      const stars = '⭐'.repeat(data.score) + '<span class="star empty">⭐</span>'.repeat(5 - data.score);
+      html += `<div class="result-score">地道度：${stars} (${data.score}/5)</div>`;
+    }
+  }
+
+  html += '<div class="result-actions">';
+  html += `<button class="btn btn-primary btn-save-result">💾 保存</button>`;
+  html += `<button class="btn btn-secondary btn-speak-result">🔊 听发音</button>`;
+  html += '</div>';
+  html += '</div>';
+
+  container.innerHTML = html;
+  area.classList.add('visible');
+
+  // Speak button
+  const speakText = mode === 'scene' ? data.expression : (data.corrected || '');
+  container.querySelector('.btn-speak-result').addEventListener('click', async () => {
+    const rate = parseFloat((await getSetting('speechRate')) || '1.0');
+    try { await speak(speakText, rate); } catch (err) {}
+  });
+
+  // Save button
+  container.querySelector('.btn-save-result').addEventListener('click', async () => {
+    const entry = {
+      id: uuid(),
+      mode: currentMode,
+      userInput: currentInput,
+      expression: mode === 'scene' ? data.expression : (data.corrected || ''),
+      result: mode === 'scene' ? data.expression : (data.corrected || ''),
+      originalAttempt: mode === 'attempt' ? currentInput : null,
+      tip: data.tip || null,
+      tone: data.tone || null,
+      sceneTag: data.sceneTag || null,
+      score: data.score || null,
+      createdAt: new Date().toISOString(),
+    };
+
+    await saveEntry(entry);
+    currentResult = null;
+    currentInput = '';
+    $('#user-input').value = '';
+    $('#result-area').classList.remove('visible');
+    $('#result-card-container').innerHTML = '';
+    showToast('已保存！');
+    await refreshAll();
+  });
+}
+
+// ==================== SCREEN SWITCHING ====================
+
+function switchScreen(name) {
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  $$('.tab-btn').forEach(b => b.classList.remove('active'));
+
+  $(`#screen-${name}`).classList.add('active');
+  $(`.tab-btn[data-screen="${name}"]`).classList.add('active');
+
+  if (name === 'settings') updateSettingsUI();
+}
+
+// ==================== SETTINGS UI ====================
+
+async function updateSettingsUI() {
+  // API Key status
+  const apiKey = await getSetting('apiKey');
+  const statusEl = $('#api-key-status');
+  if (apiKey) {
+    const masked = apiKey.slice(0, 10) + '...' + apiKey.slice(-4);
+    statusEl.textContent = `已保存 · ${masked}`;
+    statusEl.className = 'saved';
+    $('#api-key-input').value = masked;
+  } else {
+    statusEl.textContent = '未保存';
+    statusEl.className = 'unsaved';
+    $('#api-key-input').value = '';
+  }
+
+  // Stats
+  const entries = await getEntries();
+  const total = entries.length;
+  const now = new Date();
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+  const weekEntries = entries.filter(e => new Date(e.createdAt) >= weekStart);
+  const scores = entries.filter(e => e.score).map(e => e.score);
+  const avgScore = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '--';
+
+  $('#stat-total').textContent = total;
+  $('#stat-week').textContent = weekEntries.length;
+  $('#stat-avg').textContent = avgScore !== '--' ? `⭐${avgScore}` : '--';
+
+  // Theme
+  const theme = await getSetting('theme') || 'light';
+  $$('.theme-opt').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+
+  // Speech rate
+  const rate = await getSetting('speechRate') || '1.0';
+  $$('.rate-opt').forEach(b => b.classList.toggle('active', b.dataset.rate === rate));
+}
+
+// ==================== REFRESH ALL ====================
+
+async function refreshAll() {
+  await renderSceneTags(historyFilter);
+  await renderHistory(historyFilter);
+  updateSettingsUI();
+}
+
+// ==================== GLOBAL STATE ====================
+
+let currentMode = 'scene';
+let currentInput = '';
+let currentResult = null;
+
+// ==================== EVENT HANDLERS ====================
+
+// Tab bar
+$$('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchScreen(btn.dataset.screen));
+});
+
+// Mode tabs
+$$('.mode-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.mode-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+
+    // Update placeholder
+    const input = $('#user-input');
+    if (currentMode === 'scene') {
+      input.placeholder = '用中文描述一个场景，我会给你最地道的英语表达…';
+    } else {
+      input.placeholder = '试试用英语写一句话，我帮你改得更地道…';
+    }
+  });
+});
+
+// Submit button
+$('#submit-btn').addEventListener('click', handleSubmit);
+
+// Enter key to submit (Ctrl+Enter or Cmd+Enter, not plain Enter which types newline)
+$('#user-input').addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    handleSubmit();
+  }
+});
+
+async function handleSubmit() {
+  const input = $('#user-input').value.trim();
+  if (!input) { showToast('请先输入内容'); return; }
+
+  const apiKey = await getSetting('apiKey');
+  if (!apiKey) {
+    showToast('请先在设置中保存 API Key');
+    switchScreen('settings');
+    return;
+  }
+
+  const submitBtn = $('#submit-btn');
+  submitBtn.disabled = true;
+  submitBtn.classList.add('loading');
+  showLoading();
+
+  try {
+    const result = await callAI(currentMode, input);
+    currentInput = input;
+    currentResult = result;
+    renderResultCard(result, currentMode);
+  } catch (err) {
+    if (err.message === 'no_key') {
+      showToast('请先在设置中保存 API Key');
+      switchScreen('settings');
+    } else if (err.message === 'invalid_key') {
+      showToast('API Key 无效，请检查后重新输入');
+      switchScreen('settings');
+    } else if (err.message === 'rate_limit') {
+      showToast('请求太频繁，请稍后再试');
+    } else if (err.message === 'parse_error') {
+      showToast('AI 返回格式异常，请重试');
+    } else {
+      showToast(`网络错误：${err.message}`);
+    }
+    console.error('Submit error:', err);
+  } finally {
+    hideLoading();
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('loading');
+  }
+}
+
+// Settings: Theme
+$$('.theme-opt').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const theme = btn.dataset.theme;
+    applyTheme(theme);
+    await setSetting('theme', theme);
+    $$('.theme-opt').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+  });
+});
+
+// Settings: API Key
+$('#save-api-key-btn').addEventListener('click', async () => {
+  const key = $('#api-key-input').value.trim();
+  if (!key) { showToast('请输入 API Key'); return; }
+
+  // If masked key is shown, prompt user to enter a new one
+  if (key.includes('...')) {
+    $('#api-key-input').type = 'text';
+    $('#api-key-input').value = '';
+    $('#api-key-input').placeholder = '粘贴新的 API Key...';
+    $('#api-key-input').focus();
+    return;
+  }
+
+  // Save the new key
+  if (key.startsWith('sk-')) {
+    await setSetting('apiKey', key);
+    showToast('API Key 已保存');
+    updateSettingsUI();
+  } else {
+    showToast('API Key 格式不正确，应以 sk- 开头');
+  }
+});
+
+// Settings: Export
+$('#export-btn').addEventListener('click', async () => {
+  try {
+    const data = await exportAllData();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `english-companion-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('数据已导出');
+  } catch (err) {
+    showToast('导出失败');
+    console.error(err);
+  }
+});
+
+// Settings: Import
+$('#import-btn').addEventListener('click', () => {
+  $('#hidden-file-input').click();
+});
+
+$('#hidden-file-input').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!data.entries || !Array.isArray(data.entries)) {
+      throw new Error('无效的数据格式');
+    }
+    if (!confirm(`即将导入 ${data.entries.length} 条练习记录，确定继续吗？\n\n导入不会覆盖你的 API Key 设置。`)) return;
+    await importAllData(data);
+    showToast('数据已导入');
+    await refreshAll();
+  } catch (err) {
+    showToast('导入失败：文件格式不正确');
+    console.error(err);
+  }
+  e.target.value = '';
+});
+
+// Settings: Speech rate
+$$('.rate-opt').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const rate = btn.dataset.rate;
+    await setSetting('speechRate', rate);
+    $$('.rate-opt').forEach(b => b.classList.toggle('active', b.dataset.rate === rate));
+  });
+});
+
+// ==================== APP INIT ====================
+
+async function init() {
+  try {
+    await openDB();
+    await initTheme();
+
+    // Load settings with defaults
+    const theme = await getSetting('theme');
+    if (!theme) await setSetting('theme', 'light');
+
+    const speechRate = await getSetting('speechRate');
+    if (!speechRate) await setSetting('speechRate', '1.0');
+
+    // Render
+    await refreshAll();
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      try {
+        await navigator.serviceWorker.register('sw.js');
+        console.log('SW registered');
+      } catch (err) {
+        console.log('SW registration failed (expected with file:// or non-localhost):', err.message);
+      }
+    }
+
+    console.log('🏠 英语口语练习 ready!');
+  } catch (err) {
+    console.error('Init error:', err);
+    showToast('初始化失败，请刷新页面重试');
+  }
+}
+
+// Start the app
+init();
+</script>
+
+</body>
+</html>
